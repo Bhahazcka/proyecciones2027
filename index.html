@@ -13,6 +13,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .w{max-width:960px;margin:0 auto;padding:18px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
 h1{font-size:1.5rem;margin:6px 0 4px}
 h2{font-size:1.05rem;margin:0 0 10px}
 .mu{color:var(--mu);font-size:.9rem;margin:0 0 10px}
@@ -54,7 +55,7 @@ svg{width:100%;height:auto;display:block}
 </head>
 <body>
 <main class="w">
-<h1>📈 Calculadora de ventas y proyección</h1>
+<div class="top"><h1>📈 Calculadora de ventas y proyección</h1><button type="button" class="btn s" id="nw">🔄 Nuevo cálculo</button></div>
 <p class="mu">HGW · Ingresa lo que vendiste la gestión pasada al precio de venta final (sin descontar impuestos ni comisiones) y la calculadora te dice cuánto vendiste de verdad, qué productos mueven el negocio y cuánto puedes proyectar para la siguiente gestión. Todo en bolivianos (Bs).</p>
 
 <section class="c">
@@ -166,10 +167,21 @@ $('out').innerHTML=h;
 SUM='RESUMEN DE VENTAS Y PROYECCIÓN · HGW\nVentas brutas: '+f(gross)+'\nDevoluciones: '+f(ret)+' ('+p1(rr)+')\nVentas netas: '+f(net)+' | Promedio mensual: '+f(avg)+'\n\nProyección siguiente gestión:\n'+sc.map(s=>'• '+s[0]+' ('+p1(g[s[1]])+'): '+f(P(s[1]))).join('\n')+(pr.length?'\n\nProductos (ingreso neto):\n'+pr.map((x,i)=>(i+1)+'. '+x.name+': '+f(x.rev)+' ('+p1(x.sh)+') → proyección '+f(x.pj)).join('\n'):'');
 save()}
 
+let nwT=null;
+function resetAll(){
+document.querySelectorAll('.mi').forEach(e=>e.value='');
+['an','ra','mt'].forEach(i=>$(i).value='');
+$('am').checked=false;$('rs').value='0';dirty=false;
+$('pl').innerHTML='';for(let i=0;i<5;i++)addRow();
+try{localStorage.removeItem(KEY)}catch(e){}
+calc();window.scrollTo({top:0,behavior:'smooth'})}
 document.addEventListener('input',e=>{if(e.target.closest('#gr')&&e.target.id!=='mt')dirty=true;calc()});
 document.addEventListener('change',calc);
 document.addEventListener('click',e=>{
 if(e.target.classList.contains('x')){e.target.closest('.pr').remove();calc()}
+if(e.target.id==='nw'){const b=e.target;
+if(nwT){clearTimeout(nwT);nwT=null;b.textContent='🔄 Nuevo cálculo';resetAll()}
+else{b.textContent='¿Borrar todo? Toca otra vez';nwT=setTimeout(()=>{nwT=null;b.textContent='🔄 Nuevo cálculo'},3500)}}
 if(e.target.id==='add'){addRow().querySelector('.pn').focus()}
 if(e.target.id==='cp'){const ok=()=>{$('cpm').textContent='Copiado ✓'};
 try{navigator.clipboard.writeText(SUM).then(ok,fb)}catch(x){fb()}
