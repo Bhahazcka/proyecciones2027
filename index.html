@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Calculadora de Ventas y Proyección HGW</title>
+<meta name="claude:search" content="Calculadora web para analizar las ventas del año anterior, descontar devoluciones, ver qué productos se venden mejor y proyectar tres escenarios de ventas para la siguiente gestión. Herramienta de ventas en bolivianos para un negocio de venta directa.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f7f5;--card:#fff;--tx:#14211c;--mu:#5b6b64;--ac:#0e8a5f;--bd:#d9e2de;--warn:#b7791f;--bad:#c0392b;--in:#f9fbfa;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1714;--card:#18231f;--tx:#e8f1ed;--mu:#93a69d;--ac:#34c58a;--bd:#2a3a34;--warn:#e9b44c;--bad:#ff7b6b;--in:#121c18;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1714;--card:#18231f;--tx:#e8f1ed;--mu:#93a69d;--ac:#34c58a;--bd:#2a3a34;--warn:#e9b44c;--bad:#ff7b6b;--in:#121c18;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:960px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:1.5rem;margin:6px 0 4px}
+h2{font-size:1.05rem;margin:0 0 10px}
+.mu{color:var(--mu);font-size:.9rem;margin:0 0 10px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin:14px 0}
+label{display:block;font-size:.82rem;color:var(--mu)}
+input,select{width:100%;margin-top:3px;padding:9px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--in);color:var(--tx);font:inherit}
+input:focus,select:focus{outline:2px solid var(--ac);outline-offset:0}
+.mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.chk{display:flex;gap:8px;align-items:center;margin-bottom:12px;color:var(--tx);font-size:.9rem}
+.chk input{width:auto;margin:0}
+.pr{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 34px;gap:8px;margin-bottom:8px;align-items:center}
+.nr .pr{grid-template-columns:2fr 1fr 1fr 34px}
+.nr .pd,.nr .dh{display:none}
+.pr.ph{font-size:.75rem;color:var(--mu);margin-bottom:2px}
+.pr input{margin:0}
+.x{border:1px solid var(--bd);background:transparent;color:var(--mu);border-radius:8px;height:36px;cursor:pointer;font-size:1.1rem}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn.s{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kp{background:var(--in);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.kp b{display:block;font-size:1.25rem}
+.kp span{font-size:.78rem;color:var(--mu)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:520px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mu);font-weight:600;font-size:.76rem}
+.tg{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.74rem;font-weight:700;border:1px solid var(--bd)}
+.tA{color:var(--ac);border-color:var(--ac)}.tB{color:var(--warn);border-color:var(--warn)}
+.ins{margin:0;padding-left:18px}.ins li{margin:6px 0}
+.wn{color:var(--warn)}.bd{color:var(--bad)}.ok{color:var(--ac)}
+svg{width:100%;height:auto;display:block}
+.b1{fill:var(--mu);opacity:.45}.b2{fill:var(--ac)}.t{fill:var(--mu);font-size:11px}
+.lg{display:flex;gap:14px;font-size:.8rem;color:var(--mu);margin-top:6px}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+@media (max-width:600px){.pr,.nr .pr{grid-template-columns:1fr 1fr 34px}.pn{grid-column:1/-1}.pr.ph{display:none}.pr.hd2{display:none}}
+</style>
+</head>
+<body>
+<main class="w">
+<h1>📈 Calculadora de ventas y proyección</h1>
+<p class="mu">HGW · Ingresa lo que vendiste la gestión pasada al precio de venta final (sin descontar impuestos ni comisiones) y la calculadora te dice cuánto vendiste de verdad, qué productos mueven el negocio y cuánto puedes proyectar para la siguiente gestión. Todo en bolivianos (Bs).</p>
+
+<section class="c">
+<h2>1. Ventas de la gestión pasada</h2>
+<label class="chk"><input type="checkbox" id="am"> No tengo el detalle por mes, solo el total del año</label>
+<div id="mg" class="mg"></div>
+<div id="ag" hidden><label>Total vendido en el año (Bs)<input type="number" id="an" min="0" inputmode="decimal" placeholder="0"></label></div>
+</section>
+
+<section class="c">
+<h2>2. ¿Hubo devoluciones?</h2>
+<label>Devoluciones<select id="rs"><option value="0">No hubo devoluciones</option><option value="1">Sí, hubo devoluciones</option></select></label>
+<div id="rb" hidden style="margin-top:10px"><label>Monto total devuelto en el año (Bs, al precio de venta)<input type="number" id="ra" min="0" inputmode="decimal" placeholder="0"></label>
+<p class="mu" style="margin-top:6px">Si lo dejas vacío, se calcula con las unidades devueltas que anotes en la tabla de productos.</p></div>
+</section>
+
+<section class="c" id="pt">
+<h2>3. Productos más vendidos</h2>
+<p class="mu">Anota tus productos principales con su precio de venta final y las unidades vendidas en el año. Mientras más completo, más exacta la lectura de qué se vende mejor.</p>
+<div class="pr ph"><span>Producto</span><span>Precio (Bs)</span><span>Uds. vendidas</span><span class="dh">Uds. devueltas</span><span></span></div>
+<div id="pl"></div>
+<button type="button" class="btn s" id="add">+ Agregar producto</button>
+</section>
+
+<section class="c">
+<h2>4. Supuestos de proyección</h2>
+<p class="mu" id="sug">Crecimiento esperado para la siguiente gestión (se sugiere automáticamente según tu tendencia; puedes cambiarlo).</p>
+<div class="g3" id="gr">
+<label>Conservador (%)<input type="number" id="gc" inputmode="decimal" step="1"></label>
+<label>Base (%)<input type="number" id="gb" inputmode="decimal" step="1"></label>
+<label>Optimista (%)<input type="number" id="go" inputmode="decimal" step="1"></label>
+<label>Meta anual (Bs, opcional)<input type="number" id="mt" min="0" inputmode="decimal" placeholder="0"></label>
+</div>
+</section>
+
+<div id="out"></div>
+</main>
+<script>
+const M=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const $=i=>document.getElementById(i);
+const n=v=>{v=parseFloat(v);return isFinite(v)&&v>0?v:0};
+const gv=i=>{const v=parseFloat($(i).value);return isFinite(v)?v:0};
+const f=x=>'Bs '+Math.round(x).toLocaleString('es-BO');
+const p1=x=>(Math.round(x*10)/10).toLocaleString('es-BO')+'%';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let dirty=false,SUM='';
+const KEY='hgw-calc-ventas';
+
+$('mg').innerHTML=M.map(m=>`<label>${m}<input type="number" class="mi" min="0" inputmode="decimal" placeholder="0"></label>`).join('');
+
+function addRow(d){d=d||{};const r=document.createElement('div');r.className='pr';
+r.innerHTML='<input class="pn" placeholder="Producto"><input class="pp" type="number" inputmode="decimal" min="0" placeholder="Precio Bs"><input class="pu" type="number" inputmode="decimal" min="0" placeholder="Uds. vendidas"><input class="pd" type="number" inputmode="decimal" min="0" placeholder="Uds. devueltas"><button type="button" class="x" title="Quitar">×</button>';
+r.querySelector('.pn').value=d.n||'';r.querySelector('.pp').value=d.p||'';r.querySelector('.pu').value=d.u||'';r.querySelector('.pd').value=d.d||'';
+$('pl').appendChild(r);return r}
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify({am:$('am').checked,an:$('an').value,mo:[...document.querySelectorAll('.mi')].map(e=>e.value),rs:$('rs').value,ra:$('ra').value,mt:$('mt').value,dirty:dirty,g:[$('gc').value,$('gb').value,$('go').value],pr:[...document.querySelectorAll('#pl .pr')].map(r=>({n:r.querySelector('.pn').value,p:r.querySelector('.pp').value,u:r.querySelector('.pu').value,d:r.querySelector('.pd').value}))}))}catch(e){}}
+function load(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!s){for(let i=0;i<5;i++)addRow();return}
+$('am').checked=!!s.am;$('an').value=s.an||'';(s.mo||[]).forEach((v,i)=>{const e=document.querySelectorAll('.mi')[i];if(e)e.value=v});
+$('rs').value=s.rs||'0';$('ra').value=s.ra||'';$('mt').value=s.mt||'';
+if(s.dirty&&s.g){dirty=true;$('gc').value=s.g[0];$('gb').value=s.g[1];$('go').value=s.g[2]}
+const pr=s.pr&&s.pr.length?s.pr:[{},{},{},{},{}];pr.forEach(addRow)}
+
+function chart(a,b){const W=720,H=210,pb=22,pt=8,mx=Math.max(...a,...b,1),bw=24,gw=W/12;
+let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Ventas netas mensuales: gestión pasada y proyección base">';
+for(let i=0;i<12;i++){const x=i*gw+(gw-2*bw-2)/2,h1=(H-pb-pt)*a[i]/mx,h2=(H-pb-pt)*b[i]/mx;
+s+='<rect class="b1" x="'+x+'" y="'+(H-pb-h1)+'" width="'+bw+'" height="'+h1+'" rx="3"/><rect class="b2" x="'+(x+bw+2)+'" y="'+(H-pb-h2)+'" width="'+bw+'" height="'+h2+'" rx="3"/><text class="t" x="'+(i*gw+gw/2)+'" y="'+(H-6)+'" text-anchor="middle">'+M[i]+'</text>'}
+return s+'</svg><div class="lg"><span><i style="background:var(--mu);opacity:.45"></i>Gestión pasada (neto)</span><span><i style="background:var(--ac)"></i>Proyección base</span></div>'}
+
+function calc(){
+const am=$('am').checked,rs=$('rs').value==='1';
+$('mg').hidden=am;$('ag').hidden=!am;$('rb').hidden=!rs;$('pt').classList.toggle('nr',!rs);
+let mo=[...document.querySelectorAll('.mi')].map(e=>n(e.value));
+const hasM=!am&&mo.filter(x=>x>0).length>=6;
+let gross;
+if(am){gross=n($('an').value);mo=Array(12).fill(gross/12)}else gross=mo.reduce((a,b)=>a+b,0);
+const rows=[...document.querySelectorAll('#pl .pr')].map(r=>({name:r.querySelector('.pn').value.trim(),price:n(r.querySelector('.pp').value),u:n(r.querySelector('.pu').value),r:rs?n(r.querySelector('.pd').value):0})).filter(x=>x.name||x.u);
+const retP=rows.reduce((a,x)=>a+x.price*x.r,0);
+let ret=rs?(n($('ra').value)||retP):0;if(ret>gross)ret=gross;
+const net=gross-ret,rr=gross?ret/gross*100:0,avg=net/12;
+const fac=gross?net/gross:1,nm=mo.map(x=>x*fac);
+let sug=10,tr=null;
+if(hasM&&avg>0){let sl=0;nm.forEach((y,x)=>sl+=(x-5.5)*(y-avg));sl/=143;tr=12*sl/avg*100;sug=Math.max(-10,Math.min(40,Math.round(tr)))}
+if(!dirty){$('gc').value=sug-10;$('gb').value=sug;$('go').value=sug+10}
+$('sug').textContent=tr===null?'Crecimiento esperado para la siguiente gestión. Sin detalle mensual suficiente, la sugerencia inicial es 10%; ajústala a tu criterio.':'Crecimiento esperado para la siguiente gestión. Tu tendencia mensual implica '+p1(tr)+' anual; por eso se sugiere '+sug+'% como escenario base (puedes cambiarlo).';
+if(!gross){$('out').innerHTML='<section class="c"><h2>Resultados</h2><p class="mu">Ingresa tus ventas para ver el análisis y la proyección.</p></section>';save();return}
+const g={c:gv('gc'),b:gv('gb'),o:gv('go')},P=k=>net*(1+g[k]/100),Pb=P('b');
+const idx=hasM&&avg>0?nm.map(x=>x/avg):Array(12).fill(1),pm=idx.map(i=>Pb/12*i);
+const pr=rows.map(x=>({name:x.name||'(sin nombre)',price:x.price,nu:Math.max(0,x.u-x.r),rev:x.price*Math.max(0,x.u-x.r),rrate:x.u?x.r/x.u*100:0})).sort((a,b)=>b.rev-a.rev);
+const tot=pr.reduce((a,x)=>a+x.rev,0);let cum=0,nA=0;
+pr.forEach(x=>{x.sh=tot?x.rev/tot*100:0;x.cl=cum<80?'A':cum<95?'B':'C';if(x.cl==='A')nA++;cum+=x.sh;x.pj=tot?Pb*x.rev/tot:0;x.pu=x.price?x.pj/x.price:0});
+const ins=[];
+if(tr!==null){ins.push(tr>3?'<span class="ok">Tendencia al alza:</span> tus ventas venían creciendo a un ritmo de unos '+p1(tr)+' anual.':tr<-3?'<span class="bd">Tendencia a la baja:</span> las ventas venían cayendo a unos '+p1(Math.abs(tr))+' anual. Conviene reactivar antes de apostar por crecimiento.':'Tus ventas estuvieron estables durante el año.')}
+if(hasM){const mx=nm.indexOf(Math.max(...nm)),mn=nm.indexOf(Math.min(...nm));ins.push('Mejor mes: <b>'+M[mx]+'</b> ('+f(nm[mx])+'). Mes más flojo: <b>'+M[mn]+'</b> ('+f(nm[mn])+'). Refuerza campañas y stock antes de tus meses fuertes y activa promociones en los flojos.')}
+ins.push(!rs||ret===0?'<span class="ok">Sin devoluciones</span> registradas: tu venta bruta es igual a tu venta neta.':rr>5?'<span class="bd">Devoluciones altas ('+p1(rr)+'):</span> revisa calidad, expectativas del cliente y proceso de entrega antes de crecer.':'Devoluciones bajas ('+p1(rr)+'): dentro de lo normal.');
+if(pr.length&&tot){ins.push('Producto estrella: <b>'+esc(pr[0].name)+'</b>, con '+p1(pr[0].sh)+' de tus ingresos netos por productos. '+nA+' producto(s) generan cerca del 80% de lo que vendes.');
+if(pr[0].sh>50)ins.push('<span class="wn">Alta concentración:</span> más de la mitad depende de un solo producto. Si falla el stock o el proveedor, el negocio se resiente; desarrolla el segundo y tercer producto.');
+pr.filter(x=>x.rrate>10).forEach(x=>ins.push('<span class="wn">'+esc(x.name)+'</span> tiene '+p1(x.rrate)+' de devolución: revísalo.'));
+const dif=Math.abs(tot-net)/net*100;if(net>0&&dif>10)ins.push('<span class="wn">Ojo:</span> los productos anotados suman '+f(tot)+' y tus ventas netas son '+f(net)+' (diferencia de '+p1(dif)+'). Falta algún producto o hay un dato por revisar; la proyección por producto usa la proporción de lo anotado.')}
+else ins.push('Anota tus productos para ver cuáles se venden mejor y cuánto proyectar de cada uno.');
+const mt=n($('mt').value);let metaH='';
+if(mt>0){const need=(mt/net-1)*100,gap=mt-Pb;metaH='<p>Para llegar a <b>'+f(mt)+'</b> necesitas vender unos <b>'+f(mt/12)+' al mes</b>, es decir '+p1(need)+' más que la gestión pasada. Con el escenario base '+(gap>0?'te faltarían <b class="wn">'+f(gap)+'</b>.':'la superas por <b class="ok">'+f(-gap)+'</b>.')+'</p>'}
+const sc=[['Conservador','c'],['Base','b'],['Optimista','o']];
+let h='<section class="c"><h2>Resultados</h2><div class="k"><div class="kp"><span>Ventas brutas</span><b>'+f(gross)+'</b></div><div class="kp"><span>Devoluciones</span><b>'+f(ret)+'</b><span> '+p1(rr)+' de lo vendido</span></div><div class="kp"><span>Ventas netas</span><b>'+f(net)+'</b></div><div class="kp"><span>Promedio mensual neto</span><b>'+f(avg)+'</b></div></div></section>';
+h+='<section class="c"><h2>Proyección de la siguiente gestión</h2><div class="tw"><table><tr><th>Escenario</th><th>Crecimiento</th><th>Ventas anuales</th><th>Promedio mensual</th><th>Diferencia</th></tr>'+sc.map(s=>{const v=P(s[1]);return '<tr><td>'+s[0]+'</td><td>'+p1(g[s[1]])+'</td><td><b>'+f(v)+'</b></td><td>'+f(v/12)+'</td><td class="'+(v>=net?'ok':'bd')+'">'+(v>=net?'+':'-')+f(Math.abs(v-net))+'</td></tr>'}).join('')+'</table></div>'+metaH+(hasM?'':'<p class="mu">Sin detalle mensual no se calcula estacionalidad: la proyección mensual es pareja.</p>')+chart(nm,pm)+'</section>';
+if(pr.length)h+='<section class="c"><h2>Qué se vende mejor</h2><div class="tw"><table><tr><th>Producto</th><th>Precio</th><th>Uds. netas</th><th>Ingreso neto</th><th>% del total</th><th>Clase</th><th>Proyección base</th><th>Uds. a vender</th></tr>'+pr.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+f(x.price)+'</td><td>'+x.nu.toLocaleString('es-BO')+'</td><td>'+f(x.rev)+'</td><td>'+p1(x.sh)+'</td><td><span class="tg t'+x.cl+'">'+x.cl+'</span></td><td><b>'+f(x.pj)+'</b></td><td>'+Math.ceil(x.pu).toLocaleString('es-BO')+'</td></tr>').join('')+'</table></div><p class="mu" style="margin-top:8px">Clase A = productos que generan el primer 80% de tus ingresos; B = siguiente 15%; C = el 5% restante.</p></section>';
+h+='<section class="c"><h2>Lectura del analista</h2><ul class="ins">'+ins.map(x=>'<li>'+x+'</li>').join('')+'</ul><p style="margin-top:14px"><button type="button" class="btn" id="cp">Copiar resumen</button> <span id="cpm" class="mu"></span></p></section>';
+$('out').innerHTML=h;
+SUM='RESUMEN DE VENTAS Y PROYECCIÓN · HGW\nVentas brutas: '+f(gross)+'\nDevoluciones: '+f(ret)+' ('+p1(rr)+')\nVentas netas: '+f(net)+' | Promedio mensual: '+f(avg)+'\n\nProyección siguiente gestión:\n'+sc.map(s=>'• '+s[0]+' ('+p1(g[s[1]])+'): '+f(P(s[1]))).join('\n')+(pr.length?'\n\nProductos (ingreso neto):\n'+pr.map((x,i)=>(i+1)+'. '+x.name+': '+f(x.rev)+' ('+p1(x.sh)+') → proyección '+f(x.pj)).join('\n'):'');
+save()}
+
+document.addEventListener('input',e=>{if(e.target.closest('#gr')&&e.target.id!=='mt')dirty=true;calc()});
+document.addEventListener('change',calc);
+document.addEventListener('click',e=>{
+if(e.target.classList.contains('x')){e.target.closest('.pr').remove();calc()}
+if(e.target.id==='add'){addRow().querySelector('.pn').focus()}
+if(e.target.id==='cp'){const ok=()=>{$('cpm').textContent='Copiado ✓'};
+try{navigator.clipboard.writeText(SUM).then(ok,fb)}catch(x){fb()}
+function fb(){const t=document.createElement('textarea');t.value=SUM;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(x){$('cpm').textContent='No se pudo copiar'}t.remove()}}});
+load();calc();
+</script>
+</body>
+</html>
